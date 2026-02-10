@@ -2,7 +2,7 @@
 <html lang="mn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Happy Birthday Khulan 💜</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,34 +10,61 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Particles Background -->
+    <!-- Scrolling "I love you" Background -->
+    <div class="love-text-bg" id="loveBg"></div>
+
+    <!-- Particles -->
     <canvas id="particles"></canvas>
 
     <!-- Floating Hearts -->
     <div class="floating-hearts" id="floatingHearts"></div>
 
-    <!-- SCREEN 1: Welcome / QR Scan Landing -->
-    <section class="screen screen-welcome active" id="screen1">
-        <div class="welcome-content">
-            <div class="sparkle-ring">
-                <div class="heart-icon">💜</div>
-            </div>
-            <h1 class="glow-text">Нэг хүнд зориулав...</h1>
-            <p class="subtitle fade-in-up">Энэ бол зүгээр нэг бэлэг биш, энэ бол миний зүрхнээс...</p>
-            <button class="magic-btn" id="openBtn">
-                <span>Нээх</span>
-                <div class="btn-particles"></div>
-            </button>
+    <!-- LANDSCAPE WARNING -->
+    <div class="landscape-warning" id="landscapeWarn">
+        <div class="rotate-icon">📱</div>
+        <p>Утсаа хэвтүүлнэ үү</p>
+    </div>
+
+    <!-- STEP 1: Countdown 3..2..1 -->
+    <section class="screen active" id="stepCountdown">
+        <div class="countdown-container">
+            <div class="countdown-num" id="countNum">3</div>
         </div>
     </section>
 
-    <!-- SCREEN 2: 3D Book Animation -->
-    <section class="screen screen-book" id="screen2">
+    <!-- STEP 2: Happy Birthday Khulan text -->
+    <section class="screen" id="stepTitle">
+        <div class="title-content">
+            <div class="title-heart pulse">💜</div>
+            <h1 class="title-main">Happy Birthday</h1>
+            <p class="title-name">Khulan</p>
+            <div class="title-sparkles">✨ 🎂 ✨</div>
+        </div>
+    </section>
+
+    <!-- STEP 3: GIF / Animation -->
+    <section class="screen" id="stepGif">
+        <div class="gif-screen">
+            <div class="gift-box">
+                <div class="gift-lid">
+                    <div class="gift-bow"></div>
+                </div>
+                <div class="gift-body"></div>
+                <div class="gift-stars">
+                    <span>⭐</span><span>✨</span><span>💫</span><span>🌟</span><span>⭐</span>
+                </div>
+            </div>
+            <p class="gif-text">Чамд зориулсан бэлэг 🎁</p>
+        </div>
+    </section>
+
+    <!-- STEP 4: Book -->
+    <section class="screen" id="stepBook">
         <div class="book-container">
             <div class="book" id="book">
                 <div class="book-cover" id="bookCover">
                     <div class="cover-front">
-                        <div class="cover-decoration">✨</div>
+                        <div class="cover-deco">✨</div>
                         <h2>Happy Birthday</h2>
                         <p class="cover-name">Khulan</p>
                         <div class="cover-heart">💜</div>
@@ -45,79 +72,64 @@
                     </div>
                 </div>
                 <div class="book-pages">
-                    <div class="page page-1">
+                    <div class="page active" data-page="0">
                         <div class="page-content">
-                            <div class="gif-container">
-                                <div class="birthday-animation" id="birthdayAnim">
-                                    <div class="cake">
-                                        <div class="candle-group">
-                                            <div class="candle"><div class="flame"></div></div>
-                                            <div class="candle"><div class="flame"></div></div>
-                                            <div class="candle"><div class="flame"></div></div>
-                                        </div>
-                                        <div class="cake-top"></div>
-                                        <div class="cake-middle"></div>
-                                        <div class="cake-bottom"></div>
+                            <div class="birthday-anim">
+                                <div class="cake">
+                                    <div class="candles">
+                                        <div class="candle"><div class="flame"></div></div>
+                                        <div class="candle"><div class="flame"></div></div>
+                                        <div class="candle"><div class="flame"></div></div>
                                     </div>
+                                    <div class="cake-layer cake-top"></div>
+                                    <div class="cake-layer cake-mid"></div>
+                                    <div class="cake-layer cake-bot"></div>
                                 </div>
+                                <div class="cake-girl">🧑‍🦰</div>
                             </div>
-                            <h2 class="page-title rainbow-text">Happy Birthday!</h2>
-                            <p class="page-subtitle">Миний хайрт Хулан 💜</p>
+                            <h2 class="rainbow-text">Happy Birthday!</h2>
+                            <p class="page-sub">Миний хайрт Хулан 💜</p>
                         </div>
                     </div>
-                    <div class="page page-2">
-                        <div class="page-content message-page">
+                    <div class="page" data-page="1">
+                        <div class="page-content msg-page">
                             <div class="letter-icon">💌</div>
                             <h3>Хайрт Хулан минь,</h3>
-                            <div class="message-text" id="typewriter">
-                            </div>
-                            <div class="message-footer">
+                            <div class="msg-text" id="typewriter"></div>
+                            <div class="msg-footer">
                                 <p>Төрсөн өдрийн мэнд хүргэе 🎂</p>
                                 <div class="hearts-row">💜💜💜</div>
                             </div>
                         </div>
                     </div>
-                    <div class="page page-3">
-                        <div class="page-content final-page">
-                            <div class="big-heart-container">
-                                <div class="big-heart pulse">💜</div>
-                            </div>
-                            <h2 class="final-title">Чамд хайртай</h2>
-                            <p class="final-sub">Үүрд мөнхөд... 🌙✨</p>
-                            <div class="confetti-trigger" id="confettiArea"></div>
+                    <div class="page" data-page="2">
+                        <div class="page-content end-page">
+                            <div class="big-heart pulse">💜</div>
+                            <h2 class="end-title">Чамд хайртай</h2>
+                            <p class="end-sub">Үүрд мөнхөд... 🌙✨</p>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="page-nav">
-                <button class="nav-btn" id="prevPage" style="display:none;">← Өмнөх</button>
-                <button class="nav-btn" id="nextPage" style="display:none;">Дараах →</button>
-            </div>
         </div>
     </section>
 
-    <!-- SCREEN 3: Final Celebration -->
-    <section class="screen screen-final" id="screen3">
+    <!-- STEP 5: Final -->
+    <section class="screen" id="stepFinal">
         <div class="final-content">
-            <div class="fireworks" id="fireworks"></div>
             <h1 class="mega-title">Happy Birthday Khulan! 🎉</h1>
-            <div class="photo-frame">
-                <div class="frame-inner">
-                    <div class="wish-card">
-                        <p>Амьдралын хамгийн гоё бэлэг бол</p>
-                        <p>чиний инээмсэглэл 💜</p>
-                    </div>
+            <div class="final-frame">
+                <div class="final-frame-inner">
+                    <p>Амьдралын хамгийн гоё бэлэг бол</p>
+                    <p>чиний инээмсэглэл 💜</p>
                 </div>
             </div>
-            <div class="final-message">
-                <p>Энэ өдрийг чамтай хамт тэмдэглэж байгаадаа баяртай байна</p>
-            </div>
-            <button class="replay-btn" id="replayBtn">Дахин үзэх 🔄</button>
+            <p class="final-msg">Энэ өдрийг чамтай хамт тэмдэглэж байгаадаа баяртай байна</p>
         </div>
     </section>
 
-    <!-- Music Toggle -->
-    <button class="music-toggle" id="musicToggle">🔇</button>
+    <!-- Music -->
+    <button class="music-btn" id="musicBtn">🔇</button>
     <audio id="bgMusic" loop>
         <source src="https://assets.mixkit.co/music/preview/mixkit-dreaming-big-31.mp3" type="audio/mpeg">
     </audio>

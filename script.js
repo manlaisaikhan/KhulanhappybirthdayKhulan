@@ -1,214 +1,137 @@
-// ============================================
-// PARTICLE SYSTEM (Background Stars)
-// ============================================
+// ===== I LOVE YOU BACKGROUND (scrolling down non-stop) =====
+(function(){
+    const bg = document.getElementById('loveBg');
+    const phrases = ['I love you','Хайртай','사랑해','Je t\'aime','Ti amo','❤️','Love','💜','I love you Khulan'];
+    const cols = Math.ceil(window.innerWidth / 90);
+    for(let c=0;c<cols;c++){
+        const col = document.createElement('div');
+        col.className = 'love-col';
+        col.style.left = c*90+'px';
+        let h='';
+        for(let i=0;i<50;i++) h+=`<span>${phrases[Math.floor(Math.random()*phrases.length)]}</span>`;
+        col.innerHTML = h+h;
+        col.style.animationDuration = (12+Math.random()*8)+'s';
+        bg.appendChild(col);
+    }
+})();
+
+// ===== PARTICLES =====
 const canvas = document.getElementById('particles');
 const ctx = canvas.getContext('2d');
 let particles = [];
+function resize(){ canvas.width=innerWidth; canvas.height=innerHeight; }
+resize(); addEventListener('resize',resize);
 
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+class P {
+    constructor(){ this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.s=Math.random()*2+.5; this.sx=(Math.random()-.5)*.5; this.sy=(Math.random()-.5)*.5; this.ts=Math.random()*.02+.005; this.to=Math.random()*Math.PI*2; this.c=['#9b59b6','#e91e8c','#f1c40f','#ff6b9d','#c39bd3'][Math.floor(Math.random()*5)]; }
+    update(){ this.x+=this.sx; this.y+=this.sy; if(this.x<0||this.x>canvas.width)this.sx*=-1; if(this.y<0||this.y>canvas.height)this.sy*=-1; }
+    draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2); ctx.fillStyle=this.c; ctx.globalAlpha=Math.max(0,.3+Math.sin(Date.now()*this.ts+this.to)*.4); ctx.fill(); ctx.globalAlpha=1; }
 }
-resizeCanvas();
-window.addEventListener('resize', resizeCanvas);
+for(let i=0;i<50;i++) particles.push(new P());
+(function anim(){ ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{p.update();p.draw()}); requestAnimationFrame(anim); })();
 
-class Particle {
-    constructor() {
-        this.reset();
-    }
-    reset() {
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 2 + 0.5;
-        this.speedX = (Math.random() - 0.5) * 0.5;
-        this.speedY = (Math.random() - 0.5) * 0.5;
-        this.opacity = Math.random() * 0.7 + 0.3;
-        this.twinkleSpeed = Math.random() * 0.02 + 0.005;
-        this.twinkleOffset = Math.random() * Math.PI * 2;
-        this.color = ['#9b59b6', '#e91e8c', '#f1c40f', '#ff6b9d', '#c39bd3'][Math.floor(Math.random() * 5)];
-    }
-    update() {
-        this.x += this.speedX;
-        this.y += this.speedY;
-        this.opacity = 0.3 + Math.sin(Date.now() * this.twinkleSpeed + this.twinkleOffset) * 0.4;
-        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-    }
-    draw() {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.globalAlpha = Math.max(0, this.opacity);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-    }
-}
+// ===== FLOATING HEARTS =====
+const hc = document.getElementById('floatingHearts');
+const he = ['💜','💗','✨','🌟','💫','💕','🦋'];
+setInterval(()=>{
+    const h=document.createElement('div'); h.className='float-heart';
+    h.textContent=he[Math.floor(Math.random()*he.length)];
+    h.style.left=Math.random()*100+'%'; h.style.fontSize=(Math.random()*15+12)+'px';
+    h.style.animationDuration=(Math.random()*8+6)+'s'; hc.appendChild(h);
+    setTimeout(()=>h.remove(),14000);
+},1000);
 
-function initParticles() {
-    const count = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 10000));
-    for (let i = 0; i < count; i++) {
-        particles.push(new Particle());
-    }
-}
+// ===== FLOW =====
+// Step1: Countdown 3..2..1
+// Step2: Happy Birthday Khulan
+// Step3: GIF/Gift box
+// Step4: Book (cover->pages->end)
+// Step5: Final celebration
 
-function animateParticles() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach(p => {
-        p.update();
-        p.draw();
-    });
-    // Draw connections
-    for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-            const dx = particles[i].x - particles[j].x;
-            const dy = particles[i].y - particles[j].y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 100) {
-                ctx.beginPath();
-                ctx.moveTo(particles[i].x, particles[i].y);
-                ctx.lineTo(particles[j].x, particles[j].y);
-                ctx.strokeStyle = `rgba(155, 89, 182, ${0.1 * (1 - dist / 100)})`;
-                ctx.lineWidth = 0.5;
-                ctx.stroke();
-            }
-        }
-    }
-    requestAnimationFrame(animateParticles);
-}
-
-initParticles();
-animateParticles();
-
-// ============================================
-// FLOATING HEARTS
-// ============================================
-const heartsContainer = document.getElementById('floatingHearts');
-const heartEmojis = ['💜', '💗', '✨', '🌟', '💫', '💕', '🦋'];
-
-function createFloatingHeart() {
-    const heart = document.createElement('div');
-    heart.className = 'float-heart';
-    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
-    heart.style.left = Math.random() * 100 + '%';
-    heart.style.fontSize = (Math.random() * 15 + 12) + 'px';
-    heart.style.animationDuration = (Math.random() * 8 + 6) + 's';
-    heart.style.animationDelay = Math.random() * 2 + 's';
-    heartsContainer.appendChild(heart);
-    setTimeout(() => heart.remove(), 16000);
-}
-
-setInterval(createFloatingHeart, 800);
-
-// ============================================
-// SCREEN MANAGEMENT
-// ============================================
-const screen1 = document.getElementById('screen1');
-const screen2 = document.getElementById('screen2');
-const screen3 = document.getElementById('screen3');
-const openBtn = document.getElementById('openBtn');
-const book = document.getElementById('book');
+const steps = {
+    countdown: document.getElementById('stepCountdown'),
+    title: document.getElementById('stepTitle'),
+    gif: document.getElementById('stepGif'),
+    book: document.getElementById('stepBook'),
+    final: document.getElementById('stepFinal')
+};
+const countNum = document.getElementById('countNum');
 const bookCover = document.getElementById('bookCover');
-const prevBtn = document.getElementById('prevPage');
-const nextBtn = document.getElementById('nextPage');
-const replayBtn = document.getElementById('replayBtn');
-
-let currentPage = 0;
 const pages = document.querySelectorAll('.page');
-const totalPages = pages.length;
+let currentPage = 0;
+let bookOpen = false;
+let typewriterDone = false;
+let currentStep = 'countdown';
 
-// SCREEN 1 -> SCREEN 2
-openBtn.addEventListener('click', () => {
-    playMusic();
-    screen1.classList.remove('active');
-    setTimeout(() => {
-        screen2.classList.add('active');
-        // Auto-open book after a short delay
-        setTimeout(() => {
-            bookCover.classList.add('open');
-            setTimeout(() => {
-                showPage(0);
-                prevBtn.style.display = 'inline-block';
-                nextBtn.style.display = 'inline-block';
-                updateNav();
-            }, 800);
-        }, 600);
-    }, 800);
-});
-
-// Book cover click to open
-bookCover.addEventListener('click', () => {
-    if (!bookCover.classList.contains('open')) {
-        bookCover.classList.add('open');
-        setTimeout(() => {
-            showPage(0);
-            prevBtn.style.display = 'inline-block';
-            nextBtn.style.display = 'inline-block';
-            updateNav();
-        }, 800);
-    }
-});
-
-// Page Navigation
-function showPage(index) {
-    pages.forEach(p => p.classList.remove('active'));
-    pages[index].classList.add('active');
-    currentPage = index;
-    updateNav();
-
-    // Trigger typewriter on page 2
-    if (index === 1) {
-        startTypewriter();
-    }
-    // Trigger confetti on page 3
-    if (index === 2) {
-        setTimeout(launchConfetti, 500);
-    }
+function goTo(step){
+    Object.values(steps).forEach(s=>s.classList.remove('active'));
+    steps[step].classList.add('active');
+    currentStep = step;
 }
 
-function updateNav() {
-    prevBtn.style.visibility = currentPage === 0 ? 'hidden' : 'visible';
-    nextBtn.textContent = currentPage === totalPages - 1 ? 'Дуусгах ✨' : 'Дараах →';
-}
-
-nextBtn.addEventListener('click', () => {
-    if (currentPage < totalPages - 1) {
-        showPage(currentPage + 1);
+// Countdown: 3..2..1
+let countVal = 3;
+function doCountdown(){
+    if(countVal > 0){
+        countNum.textContent = countVal;
+        countNum.style.animation = 'none';
+        void countNum.offsetWidth;
+        countNum.style.animation = 'countPop .8s ease both';
+        countVal--;
+        setTimeout(doCountdown, 1000);
     } else {
-        // Go to final screen
-        screen2.classList.remove('active');
-        setTimeout(() => {
-            screen3.classList.add('active');
+        // Go to title
+        goTo('title');
+        playMusic();
+        // Title shows for 3 sec then auto to GIF
+        setTimeout(()=> goTo('gif'), 3000);
+        // GIF shows for 3 sec then auto to book
+        setTimeout(()=> goTo('book'), 6000);
+    }
+}
+setTimeout(doCountdown, 500);
+
+// Click/tap to interact with book
+document.addEventListener('click', (e)=>{
+    if(e.target.closest('.music-btn')) return;
+
+    if(currentStep === 'book'){
+        if(!bookOpen){
+            bookCover.classList.add('open');
+            bookOpen = true;
+            setTimeout(()=> showPage(0), 800);
+            return;
+        }
+        if(currentPage < pages.length-1){
+            showPage(currentPage+1);
+        } else {
+            goTo('final');
             launchFireworks();
             launchConfetti();
-        }, 800);
+        }
+    }
+
+    // Sparkle
+    for(let i=0;i<5;i++){
+        const s=document.createElement('div');
+        s.style.cssText=`position:fixed;pointer-events:none;width:6px;height:6px;border-radius:50%;background:${['#9b59b6','#e91e8c','#f1c40f','#ff6b9d'][Math.floor(Math.random()*4)]};left:${e.clientX}px;top:${e.clientY}px;z-index:9999;`;
+        document.body.appendChild(s);
+        const a=Math.random()*Math.PI*2, v=25+Math.random()*25;
+        s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) scale(0)`,opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'});
+        setTimeout(()=>s.remove(),600);
     }
 });
 
-prevBtn.addEventListener('click', () => {
-    if (currentPage > 0) {
-        showPage(currentPage - 1);
-    }
-});
+function showPage(i){
+    pages.forEach(p=>p.classList.remove('active'));
+    pages[i].classList.add('active');
+    currentPage = i;
+    if(i===1) startTypewriter();
+    if(i===2) setTimeout(launchConfetti,500);
+}
 
-// Replay
-replayBtn.addEventListener('click', () => {
-    screen3.classList.remove('active');
-    currentPage = 0;
-    pages.forEach(p => p.classList.remove('active'));
-    bookCover.classList.remove('open');
-    prevBtn.style.display = 'none';
-    nextBtn.style.display = 'none';
-    typewriterDone = false;
-    document.getElementById('typewriter').innerHTML = '';
-    setTimeout(() => {
-        screen1.classList.add('active');
-    }, 500);
-});
-
-// ============================================
-// TYPEWRITER EFFECT
-// ============================================
-const birthdayMessage = `Чамтай уулзсан тэр өдрөөс хойш миний амьдрал бүрэн өөрчлөгдсөн. Чи бол миний хамгийн гоё мөрөөдөл, хамгийн дулаахан инээмсэглэл.
+// ===== TYPEWRITER =====
+const msg = `Чамтай уулзсан тэр өдрөөс хойш миний амьдрал бүрэн өөрчлөгдсөн. Чи бол миний хамгийн гоё мөрөөдөл, хамгийн дулаахан инээмсэглэл.
 
 Чиний нүд рүү харах болгонд энэ дэлхий дээр хамгийн аз жаргалтай хүн байгаагаа мэдэрдэг.
 
@@ -218,156 +141,59 @@ const birthdayMessage = `Чамтай уулзсан тэр өдрөөс хой�
 
 Төрсөн өдрийн мэнд хүргэе, миний хайрт Хулан 💜`;
 
-let typewriterDone = false;
-
-function startTypewriter() {
-    if (typewriterDone) return;
-    typewriterDone = true;
-    const container = document.getElementById('typewriter');
-    container.innerHTML = '<span class="typewriter-cursor"></span>';
-
-    let i = 0;
-    const speed = 30;
-
-    function type() {
-        if (i < birthdayMessage.length) {
-            const cursor = container.querySelector('.typewriter-cursor');
-            const char = birthdayMessage.charAt(i);
-            if (char === '\n') {
-                cursor.insertAdjacentHTML('beforebegin', '<br>');
-            } else {
-                cursor.insertAdjacentText('beforebegin', char);
-            }
-            i++;
-            setTimeout(type, speed);
+function startTypewriter(){
+    if(typewriterDone) return;
+    typewriterDone=true;
+    const el=document.getElementById('typewriter');
+    el.innerHTML='<span class="typewriter-cursor"></span>';
+    let i=0;
+    (function type(){
+        if(i<msg.length){
+            const cur=el.querySelector('.typewriter-cursor');
+            msg[i]==='\n'? cur.insertAdjacentHTML('beforebegin','<br>') : cur.insertAdjacentText('beforebegin',msg[i]);
+            i++; setTimeout(type,25);
         } else {
-            // Remove cursor after done
-            const cursor = container.querySelector('.typewriter-cursor');
-            if (cursor) {
-                setTimeout(() => cursor.remove(), 2000);
-            }
+            const cur=el.querySelector('.typewriter-cursor');
+            if(cur) setTimeout(()=>cur.remove(),2000);
         }
-    }
-    type();
+    })();
 }
 
-// ============================================
-// CONFETTI
-// ============================================
-function launchConfetti() {
-    const colors = ['#9b59b6', '#e91e8c', '#f1c40f', '#ff6b9d', '#c39bd3', '#fff', '#3498db'];
-    for (let i = 0; i < 60; i++) {
-        setTimeout(() => {
-            const confetti = document.createElement('div');
-            confetti.className = 'confetti-piece';
-            confetti.style.left = Math.random() * 100 + '%';
-            confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
-            confetti.style.width = (Math.random() * 8 + 5) + 'px';
-            confetti.style.height = (Math.random() * 8 + 5) + 'px';
-            confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
-            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
-            document.body.appendChild(confetti);
-            setTimeout(() => confetti.remove(), 4000);
-        }, i * 30);
-    }
+// ===== CONFETTI =====
+function launchConfetti(){
+    const colors=['#9b59b6','#e91e8c','#f1c40f','#ff6b9d','#c39bd3','#fff'];
+    for(let i=0;i<50;i++) setTimeout(()=>{
+        const c=document.createElement('div'); c.className='confetti-piece';
+        c.style.left=Math.random()*100+'%'; c.style.background=colors[Math.floor(Math.random()*colors.length)];
+        c.style.width=(Math.random()*8+5)+'px'; c.style.height=(Math.random()*8+5)+'px';
+        c.style.borderRadius=Math.random()>.5?'50%':'0'; c.style.animationDuration=(Math.random()*2+2)+'s';
+        document.body.appendChild(c); setTimeout(()=>c.remove(),4000);
+    },i*30);
 }
 
-// ============================================
-// FIREWORKS
-// ============================================
-function launchFireworks() {
-    const colors = ['#9b59b6', '#e91e8c', '#f1c40f', '#ff6b9d', '#fff'];
-    for (let f = 0; f < 5; f++) {
-        setTimeout(() => {
-            const cx = Math.random() * window.innerWidth;
-            const cy = Math.random() * window.innerHeight * 0.5;
-            for (let i = 0; i < 30; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'firework-particle';
-                particle.style.left = cx + 'px';
-                particle.style.top = cy + 'px';
-                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                const angle = (Math.PI * 2 / 30) * i;
-                const velocity = 80 + Math.random() * 60;
-                const dx = Math.cos(angle) * velocity;
-                const dy = Math.sin(angle) * velocity;
-                particle.style.animation = 'none';
-                document.body.appendChild(particle);
-                // Animate
-                particle.animate([
-                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-                    { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 }
-                ], {
-                    duration: 1200 + Math.random() * 500,
-                    easing: 'ease-out',
-                    fill: 'forwards'
-                });
-                setTimeout(() => particle.remove(), 2000);
-            }
-        }, f * 600);
-    }
+// ===== FIREWORKS =====
+function launchFireworks(){
+    const colors=['#9b59b6','#e91e8c','#f1c40f','#ff6b9d','#fff'];
+    for(let f=0;f<5;f++) setTimeout(()=>{
+        const cx=Math.random()*innerWidth, cy=Math.random()*innerHeight*.5;
+        for(let i=0;i<25;i++){
+            const p=document.createElement('div'); p.className='firework-particle';
+            p.style.left=cx+'px'; p.style.top=cy+'px'; p.style.background=colors[Math.floor(Math.random()*colors.length)];
+            document.body.appendChild(p);
+            const a=(Math.PI*2/25)*i, v=60+Math.random()*50;
+            p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v}px) scale(0)`,opacity:0}],{duration:1200,easing:'ease-out',fill:'forwards'});
+            setTimeout(()=>p.remove(),1500);
+        }
+    },f*500);
 }
 
-// ============================================
-// MUSIC
-// ============================================
-const bgMusic = document.getElementById('bgMusic');
-const musicToggle = document.getElementById('musicToggle');
-let musicPlaying = false;
-
-function playMusic() {
-    if (!musicPlaying) {
-        bgMusic.volume = 0.3;
-        bgMusic.play().then(() => {
-            musicPlaying = true;
-            musicToggle.textContent = '🔊';
-        }).catch(() => {
-            // Autoplay blocked
-        });
-    }
-}
-
-musicToggle.addEventListener('click', () => {
-    if (musicPlaying) {
-        bgMusic.pause();
-        musicPlaying = false;
-        musicToggle.textContent = '🔇';
-    } else {
-        bgMusic.play().then(() => {
-            musicPlaying = true;
-            musicToggle.textContent = '🔊';
-        });
-    }
-});
-
-// ============================================
-// TOUCH SPARKLE EFFECT
-// ============================================
-document.addEventListener('click', (e) => {
-    for (let i = 0; i < 5; i++) {
-        const sparkle = document.createElement('div');
-        sparkle.style.cssText = `
-            position: fixed;
-            pointer-events: none;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: ${['#9b59b6', '#e91e8c', '#f1c40f', '#ff6b9d'][Math.floor(Math.random() * 4)]};
-            left: ${e.clientX}px;
-            top: ${e.clientY}px;
-            z-index: 9999;
-        `;
-        document.body.appendChild(sparkle);
-        const angle = Math.random() * Math.PI * 2;
-        const velocity = 30 + Math.random() * 30;
-        sparkle.animate([
-            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-            { transform: `translate(${Math.cos(angle) * velocity}px, ${Math.sin(angle) * velocity}px) scale(0)`, opacity: 0 }
-        ], {
-            duration: 600,
-            easing: 'ease-out',
-            fill: 'forwards'
-        });
-        setTimeout(() => sparkle.remove(), 700);
-    }
+// ===== MUSIC =====
+const bgMusic=document.getElementById('bgMusic');
+const musicBtn=document.getElementById('musicBtn');
+let playing=false;
+function playMusic(){ if(!playing){ bgMusic.volume=.3; bgMusic.play().then(()=>{playing=true;musicBtn.textContent='🔊'}).catch(()=>{}); } }
+musicBtn.addEventListener('click',(e)=>{
+    e.stopPropagation();
+    if(playing){bgMusic.pause();playing=false;musicBtn.textContent='🔇';}
+    else{bgMusic.play().then(()=>{playing=true;musicBtn.textContent='🔊'});}
 });
